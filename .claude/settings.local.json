@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(npx esbuild *)",
+      "Bash(node test.mjs)",
+      "Bash(npm run *)",
+      "Bash(node -e ' *)",
+      "Bash(node /private/tmp/claude-501/-Users-zhanyuzhen-Documents-claude-fangirl-app/e5a403c8-1a6b-4462-a7c4-5026dcb58197/scratchpad/merge.mjs)",
+      "Bash(node /private/tmp/claude-501/-Users-zhanyuzhen-Documents-claude-fangirl-app/e5a403c8-1a6b-4462-a7c4-5026dcb58197/scratchpad/test.mjs)",
+      "Bash(pkill -f \"vite\")",
+      "Bash(python3 -)",
+      "Bash(perl -pi -e 's/venueIdFor\\\\\\(item\\\\\\)/venueIdByItem.get\\(item\\)/g' src/hooks/useAppData.ts)",
+      "Bash(perl -pi -e \"s/venueUsage\\\\\\(merged.shows\\\\\\).get\\\\\\(arena.id\\\\\\) === 4/venueUsage\\(merged.shows\\).get\\(arena.id\\) === 3/\" venue.mjs)",
+      "Bash(node venue.mjs)",
+      "Bash(perl -ni -e 'print unless /newVenue/' venue.mjs)",
+      "Bash(perl -pi -e \"s/, newVenue \\\\}/ }/\" venue.mjs)",
+      "Bash(perl -i -pe 'BEGIN{$done=0} if \\(!$done\\) { print \"import { migrateVenues, mergeVenueData, resolveVenueName, resolveVenueNames, buildVenueIndex, findVenue, displayVenue, venueUsage, venueIdFor } from \\\\x27./venues.mjs\\\\x27;\\\\n\"; $done=1 }' venue.mjs)",
+      "Bash(perl -pi -e 's/<ShowRow key=\\\\{s\\\\.id\\\\} show=\\\\{s\\\\} \\\\/>/<ShowRow key={s.id} show={s} venueIndex={venueIndex} \\\\/>/g' src/components/series/ListView.tsx)"
+    ]
+  }
+}

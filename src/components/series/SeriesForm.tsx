@@ -93,7 +93,7 @@ export default function SeriesForm({ initial, allArtists = [], allVenues = [], o
           <h2 className="text-base font-bold">{isEdit ? '編輯系列' : '新增系列'}</h2>
           <button onClick={onClose} className="text-gray-400 text-xl">&times;</button>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-2.5 overflow-y-auto flex-1 pb-2">
+        <form onSubmit={handleSubmit} className="space-y-2.5 overflow-y-auto flex-1 pb-2 -mr-3 pr-3">
           <input value={title} onChange={e => setTitle(e.target.value)} placeholder="系列名稱 * (e.g. ATEEZ World Tour)"
             required className="w-full border rounded-lg px-3 py-2 text-sm" />
           <ArtistInput value={artists} artists={allArtists} onChange={setArtists} placeholder="演出者 (選填)" />

@@ -4,3 +4,5 @@ dist
 截圖*.png
 
 backup
+
+.DS_Store
