@@ -1,7 +1,7 @@
 import { ShowCategory, ScheduleType, ExpenseCategory } from '../types';
 
 export const SHOW_CATEGORIES: { value: ShowCategory; label: string }[] = [
-  { value: 'concert', label: '演唱會' },
+  { value: 'concert', label: '演唱會／音樂會' },
   { value: 'comeback', label: '回歸活動' },
   { value: 'awards', label: '頒獎／歌謠祭' },
   { value: 'musical', label: '音樂劇' },
