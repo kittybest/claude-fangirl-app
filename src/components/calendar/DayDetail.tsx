@@ -4,7 +4,7 @@ import { STATUS_CONFIG, SHOW_CATEGORIES, SCHEDULE_TYPES } from '../../utils/cons
 import { weekdayZh } from '../../utils/date';
 import { buildArtistIndex, displayNames } from '../../utils/artists';
 import { buildVenueIndex, displayVenue } from '../../utils/venues';
-import { downloadShowIcs } from '../../utils/calendar';
+import { downloadScheduleIcs, downloadShowIcs } from '../../utils/calendar';
 import StarRating from '../ui/StarRating';
 import LineupModal from '../shows/LineupModal';
 
@@ -62,6 +62,19 @@ export default function DayDetail({ date, shows, schedules, allShows, allSeries,
       seat: s.seat,
       notes: s.notes,
       links: s.links,
+    });
+  };
+
+  const addScheduleToCalendar = (s: Schedule) => {
+    const relatedShow = getRelatedShow(s.relatedShowId);
+    downloadScheduleIcs({
+      id: s.id,
+      title: s.title,
+      datetime: s.datetime,
+      typeLabel: SCHEDULE_TYPES.find(t => t.value === s.type)?.label,
+      ticketUrl: s.ticketUrl,
+      relatedShow: relatedShow ? { title: relatedShow.title, date: relatedShow.date } : undefined,
+      notes: s.notes,
     });
   };
 
@@ -171,6 +184,8 @@ export default function DayDetail({ date, shows, schedules, allShows, allSeries,
             {s.notes && <p className="text-[10px] text-gray-400 mt-1">{s.notes}</p>}
             {isAuthorized && (
               <div className="flex gap-2 mt-2">
+                <button onClick={() => addScheduleToCalendar(s)} aria-label="加入 Apple 行事曆" title="加入 Apple 行事曆"
+                  className="text-xs border border-gray-200 rounded-full py-1.5 px-3">📅</button>
                 <button onClick={() => onEditSchedule(s)} className="flex-1 text-xs text-purple-500 border border-purple-300 rounded-full py-1.5">編輯</button>
                 <button onClick={() => onDuplicateSchedule(s)} className="flex-1 text-xs text-blue-500 border border-blue-300 rounded-full py-1.5">複製</button>
                 <button onClick={() => onDeleteSchedule(s.id)} className="flex-1 text-xs text-red-400 border border-red-300 rounded-full py-1.5">刪除</button>

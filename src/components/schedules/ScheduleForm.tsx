@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Schedule, ScheduleType, Show } from '../../types';
 import { SCHEDULE_TYPES, TIMEZONES } from '../../utils/constants';
+import { downloadScheduleIcs } from '../../utils/calendar';
 
 interface Props {
   initial?: Schedule;
@@ -39,19 +40,33 @@ export default function ScheduleForm({ initial, isEdit, defaultDate, shows, onSa
     ? shows.filter(s => s.title.toLowerCase().includes(showSearch.toLowerCase())).slice(0, 8)
     : [];
 
+  // Treat entered time as if it were UTC, then subtract target timezone offset
+  // e.g. user enters 11:00 in Asia/Taipei (+8) → 11:00 UTC - 8h = 03:00 UTC
+  const toUtcIso = () => {
+    const asUTC = new Date(`${date}T${time}:00Z`);
+    const targetOffset = getTimezoneOffset(timezone, asUTC);
+    return new Date(asUTC.getTime() - targetOffset).toISOString();
+  };
+
+  const handleAddToCalendar = () => {
+    downloadScheduleIcs({
+      id: initial?.id || undefined,
+      title,
+      datetime: toUtcIso(),
+      typeLabel: SCHEDULE_TYPES.find(t => t.value === type)?.label,
+      ticketUrl: ticketUrl || undefined,
+      relatedShow: selectedShow ? { title: selectedShow.title, date: selectedShow.date } : undefined,
+      notes: notes || undefined,
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !date || !time) return;
 
-    // Treat entered time as if it were UTC, then subtract target timezone offset
-    // e.g. user enters 11:00 in Asia/Taipei (+8) → 11:00 UTC - 8h = 03:00 UTC
-    const asUTC = new Date(`${date}T${time}:00Z`);
-    const targetOffset = getTimezoneOffset(timezone, asUTC);
-    const utc = new Date(asUTC.getTime() - targetOffset);
-
     onSave({
       title,
-      datetime: utc.toISOString(),
+      datetime: toUtcIso(),
       timezone,
       type,
       ticketUrl: ticketUrl || undefined,
@@ -123,6 +138,10 @@ export default function ScheduleForm({ initial, isEdit, defaultDate, shows, onSa
           </div>
           <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="備註"
             className="w-full border rounded-lg px-3 py-2 text-sm" rows={2} />
+          <button type="button" onClick={handleAddToCalendar} disabled={!title || !date || !time}
+            className="w-full border border-blue-300 text-blue-500 rounded-full py-2.5 text-sm font-medium disabled:border-gray-200 disabled:text-gray-300">
+            加入 Apple 行事曆
+          </button>
           <button type="submit" className="w-full bg-blue-500 text-white rounded-full py-2.5 text-sm font-medium">
             {isEdit ? '儲存' : '新增'}
           </button>
