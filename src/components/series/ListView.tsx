@@ -21,9 +21,10 @@ interface Props {
   onAddShowFromRun: (run: Run) => void;
   expandSeriesId?: string | null;
   initialShowFilters?: Partial<ShowFilters> | null;
+  onOpenDate?: (date: string) => void;
 }
 
-export default function ListView({ shows, series, runs, allArtists, allVenues, isAuthorized, onEditSeries, onDeleteSeries, onAddRun, onEditRun, onDeleteRun, onAddShowFromRun, expandSeriesId, initialShowFilters }: Props) {
+export default function ListView({ shows, series, runs, allArtists, allVenues, isAuthorized, onEditSeries, onDeleteSeries, onAddRun, onEditRun, onDeleteRun, onAddShowFromRun, expandSeriesId, initialShowFilters, onOpenDate }: Props) {
   const venueIndex = useMemo(() => buildVenueIndex(allVenues), [allVenues]);
   // Coming from the calendar's series link opens 依系列; everything else lands on the show list.
   const [subTab, setSubTab] = useState<SubTab>(expandSeriesId ? 'series' : 'shows');
@@ -60,7 +61,8 @@ export default function ListView({ shows, series, runs, allArtists, allVenues, i
       <div className="flex-1 overflow-y-auto">
         {subTab === 'runs' ? (
           <RunList runs={runs} shows={shows} allVenues={allVenues} isAuthorized={isAuthorized}
-            onAddRun={onAddRun} onEditRun={onEditRun} onDeleteRun={onDeleteRun} onAddShow={onAddShowFromRun} />
+            onAddRun={onAddRun} onEditRun={onEditRun} onDeleteRun={onDeleteRun} onAddShow={onAddShowFromRun}
+            onOpenDate={onOpenDate} />
         ) : subTab === 'series' ? (
           (series || []).length === 0 ? (
             <p className="text-gray-400 text-xs text-center py-8">沒有系列</p>
@@ -82,7 +84,7 @@ export default function ListView({ shows, series, runs, allArtists, allVenues, i
                     {isOpen && (
                       <div className="px-4 pb-3">
                         {srShows.sort((a, b) => a.date.localeCompare(b.date)).map(s => (
-                          <ShowRow key={s.id} show={s} venueIndex={venueIndex} />
+                          <ShowRow key={s.id} show={s} venueIndex={venueIndex} onOpenDate={onOpenDate} />
                         ))}
                         {isAuthorized && (
                           <div className="flex gap-2 mt-2">
@@ -105,7 +107,7 @@ export default function ListView({ shows, series, runs, allArtists, allVenues, i
           )
         ) : (
           <ShowList shows={shows} allArtists={allArtists} allVenues={allVenues}
-            initialFilters={initialShowFilters ?? undefined} />
+            initialFilters={initialShowFilters ?? undefined} onOpenDate={onOpenDate} />
         )}
       </div>
 

@@ -49,6 +49,13 @@ export default function App() {
   const [listFilters, setListFilters] = useState<Partial<ShowFilters> | null>(null);
   const [loginModal, setLoginModal] = useState(false);
 
+  // Calendar remounts on tab switch, so this only seeds its initial month/day
+  const [calendarDate, setCalendarDate] = useState<string | null>(null);
+  const handleOpenDate = (date: string) => {
+    setCalendarDate(date);
+    setTab('calendar');
+  };
+
   const handleGoToSeries = (seriesId: string) => {
     setExpandSeriesId(seriesId);
     setTab('lists');
@@ -101,6 +108,7 @@ export default function App() {
           onDeleteSchedule={id => { if (confirm('刪除此時程？')) removeSchedule(id); }}
           onGoToSeries={handleGoToSeries}
           onUpdateLineup={(id, lineup) => updateShow(id, { lineup })}
+          initialDate={calendarDate}
         />
       )}
       {tab === 'lists' && (
@@ -119,6 +127,7 @@ export default function App() {
           onAddShowFromRun={handleAddShowFromRun}
           expandSeriesId={expandSeriesId}
           initialShowFilters={listFilters}
+          onOpenDate={handleOpenDate}
         />
       )}
       {tab === 'expenses' && isAuthorized && (
@@ -187,7 +196,7 @@ export default function App() {
 
       <BottomNav
         active={tab}
-        onChange={t => { setTab(t); setListFilters(null); if (t !== 'lists') setExpandSeriesId(null); }}
+        onChange={t => { setTab(t); setListFilters(null); setCalendarDate(null); if (t !== 'lists') setExpandSeriesId(null); }}
         isAuthorized={isAuthorized}
       />
 

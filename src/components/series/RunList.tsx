@@ -13,6 +13,7 @@ interface Props {
   onEditRun: (run: Run) => void;
   onDeleteRun: (id: string) => void;
   onAddShow: (run: Run) => void;
+  onOpenDate?: (date: string) => void;
 }
 
 const DAY = 86400000;
@@ -39,7 +40,7 @@ interface DatedRun {
   end: number;
 }
 
-export default function RunList({ runs, shows, allVenues, isAuthorized, onAddRun, onEditRun, onDeleteRun, onAddShow }: Props) {
+export default function RunList({ runs, shows, allVenues, isAuthorized, onAddRun, onEditRun, onDeleteRun, onAddShow, onOpenDate }: Props) {
   const venueIndex = useMemo(() => buildVenueIndex(allVenues), [allVenues]);
   const today = todayStr();
   const todayDay = toDay(today);
@@ -105,7 +106,7 @@ export default function RunList({ runs, shows, allVenues, isAuthorized, onAddRun
 
   const toggle = (id: string) => setExpandedId(expandedId === id ? null : id);
 
-  const rowProps = { shows, venueIndex, currentYear, isAuthorized, onEditRun, onDeleteRun, onAddShow };
+  const rowProps = { shows, venueIndex, currentYear, isAuthorized, onEditRun, onDeleteRun, onAddShow, onOpenDate };
 
   return (
     <div>
@@ -215,7 +216,7 @@ function TimelineBar({ r, axis, trip, todayDay, dimmed }: {
   );
 }
 
-function RunRow({ run, shows, venueIndex, currentYear, isAuthorized, isOpen, onToggle, dimmed, badge, bar, onEditRun, onDeleteRun, onAddShow }: {
+function RunRow({ run, shows, venueIndex, currentYear, isAuthorized, isOpen, onToggle, dimmed, badge, bar, onEditRun, onDeleteRun, onAddShow, onOpenDate }: {
   run: Run;
   shows: Show[];
   venueIndex: VenueIndex;
@@ -229,6 +230,7 @@ function RunRow({ run, shows, venueIndex, currentYear, isAuthorized, isOpen, onT
   onEditRun: (run: Run) => void;
   onDeleteRun: (id: string) => void;
   onAddShow: (run: Run) => void;
+  onOpenDate?: (date: string) => void;
 }) {
   const venue = displayVenue(venueIndex, run);
   const picked = shows.filter(s => s.runId === run.id).sort((a, b) => a.date.localeCompare(b.date));
@@ -265,7 +267,8 @@ function RunRow({ run, shows, venueIndex, currentYear, isAuthorized, isOpen, onT
           {picked.length > 0 && (
             <div>
               {picked.map(s => (
-                <ShowRow key={s.id} show={s} venueIndex={venueIndex} dateLabel={shortDate(s.date, currentYear)} />
+                <ShowRow key={s.id} show={s} venueIndex={venueIndex} dateLabel={shortDate(s.date, currentYear)}
+                  onOpenDate={onOpenDate} />
               ))}
             </div>
           )}

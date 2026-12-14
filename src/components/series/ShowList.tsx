@@ -25,9 +25,10 @@ interface Props {
   allArtists: Artist[];
   allVenues: Venue[];
   initialFilters?: Partial<ShowFilters>;
+  onOpenDate?: (date: string) => void;
 }
 
-export default function ShowList({ shows, allArtists, allVenues, initialFilters: init }: Props) {
+export default function ShowList({ shows, allArtists, allVenues, initialFilters: init, onOpenDate }: Props) {
   const artistIndex = useMemo(() => buildArtistIndex(allArtists), [allArtists]);
   const venueIndex = useMemo(() => buildVenueIndex(allVenues), [allVenues]);
 
@@ -235,7 +236,7 @@ export default function ShowList({ shows, allArtists, allVenues, initialFilters:
             </div>
             <div className="bg-white px-4 py-1">
               {g.shows.map(s => (
-                <ShowRow key={s.id} show={s} venueIndex={venueIndex} dateLabel={shortDate(s.date)} />
+                <ShowRow key={s.id} show={s} venueIndex={venueIndex} dateLabel={shortDate(s.date)} onOpenDate={onOpenDate} />
               ))}
             </div>
           </div>
@@ -250,10 +251,19 @@ function shortDate(date: string): string {
   return `${m}/${d} (${weekdayZh(new Date(y, m - 1, d))})`;
 }
 
-export function ShowRow({ show, venueIndex, dateLabel }: { show: Show; venueIndex: VenueIndex; dateLabel?: string }) {
+export function ShowRow({ show, venueIndex, dateLabel, onOpenDate }: {
+  show: Show;
+  venueIndex: VenueIndex;
+  dateLabel?: string;
+  /** Jump to this show's day on the calendar */
+  onOpenDate?: (date: string) => void;
+}) {
   const venue = displayVenue(venueIndex, show);
+  const Row = onOpenDate ? 'button' : 'div';
   return (
-    <div className="flex items-center gap-2 py-1.5 border-b border-gray-50 last:border-0">
+    <Row
+      {...(onOpenDate ? { type: 'button' as const, onClick: () => onOpenDate(show.date) } : {})}
+      className={`w-full text-left flex items-center gap-2 py-1.5 border-b border-gray-50 last:border-0${onOpenDate ? ' active:bg-gray-50' : ''}`}>
       <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${STATUS_CONFIG[show.status].dot}`} />
       <span className="text-xs text-gray-600 w-20 flex-shrink-0">{dateLabel ?? show.date}</span>
       <span className="text-xs text-gray-800 flex-1 truncate">{show.title}</span>
@@ -261,6 +271,6 @@ export function ShowRow({ show, venueIndex, dateLabel }: { show: Show; venueInde
       <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${STATUS_CONFIG[show.status].color}`}>
         {STATUS_CONFIG[show.status].label}
       </span>
-    </div>
+    </Row>
   );
 }

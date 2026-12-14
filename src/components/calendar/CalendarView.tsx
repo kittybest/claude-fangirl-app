@@ -22,13 +22,16 @@ interface Props {
   allVenues: Venue[];
   onGoToSeries: (seriesId: string) => void;
   onUpdateLineup: (showId: string, lineup: LineupSlot[]) => void;
+  /** Open on this day (YYYY-MM-DD) instead of today */
+  initialDate?: string | null;
 }
 
-export default function CalendarView({ shows, schedules, isAuthorized, onAddShow, onAddSchedule, onAddSeries, onEditShow, onDuplicateShow, onEditSchedule, onDuplicateSchedule, onDeleteShow, onDeleteSchedule, allSeries, allArtists, allVenues, onGoToSeries, onUpdateLineup }: Props) {
+export default function CalendarView({ shows, schedules, isAuthorized, onAddShow, onAddSchedule, onAddSeries, onEditShow, onDuplicateShow, onEditSchedule, onDuplicateSchedule, onDeleteShow, onDeleteSchedule, allSeries, allArtists, allVenues, onGoToSeries, onUpdateLineup, initialDate }: Props) {
   const today = new Date();
-  const [year, setYear] = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth());
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const initial = initialDate ? parseDate(initialDate) : null;
+  const [year, setYear] = useState(initial?.year ?? today.getFullYear());
+  const [month, setMonth] = useState(initial?.month ?? today.getMonth());
+  const [selectedDate, setSelectedDate] = useState<string | null>(initialDate ?? null);
   const [fabOpen, setFabOpen] = useState(false);
 
   // Swipe handling
